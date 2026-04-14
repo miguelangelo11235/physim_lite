@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physisim Lite - Simulador</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/simulator.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1 class="gradient-text" id="sim-title">Physisim Lite</h1>
+        <div class="user-info">
+            <span id="student-display"></span>
+            <button id="export-btn" class="btn secondary-btn" title="Exportar CSV">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span id="export-lbl">CSV</span>
+            </button>
+            <button id="logout-btn" class="btn outline-btn" id="logout-lbl">Salir</button>
+        </div>
+    </header>
+
+    <main class="sim-layout">
+        <aside class="controls-panel glass-card">
+            <h2 id="controls-title">Controles</h2>
+            
+            <div class="mode-toggle" style="margin-bottom: 1rem; display: flex; gap: 0.5rem;">
+                <button id="btn-free-mode" class="btn primary-btn" style="flex:1;">Modo Libre</button>
+                <button id="btn-challenge-mode" class="btn secondary-btn" style="flex:1; background: var(--surface-light); border: 1px solid var(--border-color);">Desafío</button>
+            </div>
+            
+            <div id="challenge-info" class="hidden" style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; text-align: center;">
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">Distancia a la Torre:</div>
+                <div style="font-size: 1.8rem; font-family: var(--font-mono); font-weight: bold; color: #34D399; margin: 0.5rem 0;"><span id="target-distance">0.00</span> m</div>
+                <button id="btn-new-target" class="btn secondary-btn" style="width: 100%; font-size: 0.8rem;">Generar Nueva Distancia</button>
+            </div>
+            
+            <div class="control-group">
+                <label id="lbl-angle" for="angle-slider">Ángulo (&theta;)</label>
+                <div class="range-input-wrapper">
+                    <input type="range" id="angle-slider" min="5" max="85" step="1" value="45">
+                    <input type="number" id="angle-input" min="5" max="85" step="1" value="45">
+                    <span class="unit">&deg;</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label id="lbl-velocity" for="velocity-slider">Velocidad (v&infin;)</label>
+                <div class="range-input-wrapper">
+                    <input type="range" id="velocity-slider" min="10" max="80" step="1" value="40">
+                    <input type="number" id="velocity-input" min="10" max="80" step="1" value="40">
+                    <span class="unit">m/s</span>
+                </div>
+            </div>
+
+            <fieldset class="control-group gravity-group">
+                <legend id="lbl-gravity">Gravedad (g)</legend>
+                <div class="radio-box">
+                    <input type="radio" id="g-moon" name="gravity" value="1.6">
+                    <label for="g-moon" id="lbl-g-moon">Luna</label>
+                </div>
+                <div class="radio-box">
+                    <input type="radio" id="g-mars" name="gravity" value="3.7">
+                    <label for="g-mars" id="lbl-g-mars">Marte</label>
+                </div>
+                <div class="radio-box">
+                    <input type="radio" id="g-earth" name="gravity" value="9.8" checked>
+                    <label for="g-earth" id="lbl-g-earth">Tierra</label>
+                </div>
+                <div class="radio-box">
+                    <input type="radio" id="g-jupiter" name="gravity" value="24.8">
+                    <label for="g-jupiter" id="lbl-g-jupiter">Júpiter</label>
+                </div>
+            </fieldset>
+
+            <div class="control-group">
+                <label id="lbl-hypothesis" for="hypothesis-input">Hipótesis de alcance</label>
+                <div class="range-input-wrapper">
+                    <input type="number" id="hypothesis-input" placeholder="Opcional" step="0.1" min="0" style="width:100%">
+                    <span class="unit">m</span>
+                </div>
+            </div>
+
+            <button id="launch-btn" class="btn primary-btn btn-large" style="margin-top: 1rem;">LANZAR</button>
+        </aside>
+
+        <div class="center-column" style="display:flex; flex-direction:column; gap:1.2rem; overflow-y:auto; overflow-x:hidden;">
+            <section class="canvas-container glass-card" style="min-height:300px; padding: 0;">
+                <canvas id="sim-canvas" width="800" height="400" style="object-fit: contain; width: 100%; height: auto;"></canvas>
+            </section>
+            
+            <section class="formulas-panel glass-card" style="margin-bottom:1.2rem; padding: 1.5rem;">
+                <h2 style="font-size: 1.05rem; margin-bottom: 0.8rem;">Teoría y Fórmulas Principales</h2>
+                <div class="formulas-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; text-align: center; margin-bottom: 0.8rem;">
+                    
+                    <div class="formula" style="background: rgba(0,0,0,0.25); padding: 0.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                        <strong style="font-size:0.8rem; color:var(--text-secondary); display:block; margin-bottom: 0.3rem;">Alcance (x)</strong>
+                        <div style="font-family: 'Times New Roman', serif; font-size:1.1rem; color:var(--accent-color); display:flex; align-items:center; justify-content:center; gap:0.3rem;">
+                            <i>x</i> = 
+                            <div style="display:inline-flex; flex-direction:column; text-align:center;">
+                                <span style="border-bottom: 1px solid currentColor; padding: 0 0.2rem;"><i>v₀</i>² &middot; sin(2<i>&theta;</i>)</span>
+                                <span><i>g</i></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="formula" style="background: rgba(0,0,0,0.25); padding: 0.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                        <strong style="font-size:0.8rem; color:var(--text-secondary); display:block; margin-bottom: 0.3rem;">Altura Máx (y)</strong>
+                        <div style="font-family: 'Times New Roman', serif; font-size:1.1rem; color:var(--accent-color); display:flex; align-items:center; justify-content:center; gap:0.3rem;">
+                            <i>y</i> = 
+                            <div style="display:inline-flex; flex-direction:column; text-align:center;">
+                                <span style="border-bottom: 1px solid currentColor; padding: 0 0.2rem;"><i>v₀</i>² &middot; sin²(<i>&theta;</i>)</span>
+                                <span>2<i>g</i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="formula" style="background: rgba(0,0,0,0.25); padding: 0.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                        <strong style="font-size:0.8rem; color:var(--text-secondary); display:block; margin-bottom: 0.3rem;">Tiempo Vuelo (t)</strong>
+                        <div style="font-family: 'Times New Roman', serif; font-size:1.1rem; color:var(--accent-color); display:flex; align-items:center; justify-content:center; gap:0.3rem;">
+                            <i>t</i> = 
+                            <div style="display:inline-flex; flex-direction:column; text-align:center;">
+                                <span style="border-bottom: 1px solid currentColor; padding: 0 0.2rem;">2<i>v₀</i> &middot; sin(<i>&theta;</i>)</span>
+                                <span><i>g</i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div id="challenge-instructions" style="background: rgba(59, 130, 246, 0.1); border-left: 4px solid var(--accent-color); padding: 0.8rem; border-radius: 0 var(--radius-md) var(--radius-md) 0;">
+                    <h3 style="font-size:0.9rem; margin-bottom:0.3rem; color:var(--text-primary);">Modo Desafío</h3>
+                    <p style="color:var(--text-secondary); font-size:0.85rem; line-height: 1.4; margin:0;">
+                        Fija un ángulo <i>&theta;</i> y usa la fórmula del Alcance para despejar <i>v₀</i>:
+                        <span style="display:inline-flex; align-items:center; gap:0.2rem; background:rgba(0,0,0,0.3); padding:0.3rem 0.5rem; border-radius:4px; margin-top:0.3rem; color:#60A5FA; font-family:'Times New Roman', serif; font-size: 1rem;">
+                            <i>v₀</i> =  &radic;<span style="border-top:1px solid currentColor; padding-top:2px;">(<i>x</i> &middot; <i>g</i>) / sin(2<i>&theta;</i>)</span>
+                        </span>
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <aside class="results-panel glass-card">
+            <h2 id="results-title">Resultados</h2>
+            <div class="result-grid">
+                <div class="result-card">
+                    <div class="result-lbl" id="res-range">Alcance</div>
+                    <div class="result-val"><span id="val-range">0.00</span> <span class="unit-sm">m</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-lbl" id="res-height">Altura Máxima</div>
+                    <div class="result-val"><span id="val-height">0.00</span> <span class="unit-sm">m</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-lbl" id="res-time">Tiempo de Vuelo</div>
+                    <div class="result-val"><span id="val-time">0.00</span> <span class="unit-sm">s</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-lbl" id="res-vimpact">Velocidad de Impacto</div>
+                    <div class="result-val"><span id="val-vimpact">0.00</span> <span class="unit-sm">m/s</span></div>
+                </div>
+            </div>
+            <div id="hypothesis-result" class="hypothesis-feedback hidden"></div>
+            
+            <div class="history-container">
+                <h3 id="history-title">Últimos Lanzamientos</h3>
+                <ul id="history-list"></ul>
+            </div>
+        </aside>
+    </main>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/ui.js"></script>
+</body>
+</html>

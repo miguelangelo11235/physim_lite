@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physisim Lite - Bienvenido</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/welcome.css">
+</head>
+<body>
+    <main class="welcome-container">
+        <div class="glass-card">
+            <h1 id="title" class="gradient-text">Physisim Lite</h1>
+            <p id="subtitle">Simulador de Tiro Parabólico</p>
+            
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="student-name" id="name-label">Nombre del Estudiante</label>
+                    <input type="text" id="student-name" required autocomplete="off" placeholder="Ej. Albert Einstein">
+                </div>
+                <button type="submit" id="start-btn" class="btn primary-btn">Iniciar Simulación</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/session.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('student-name').value.trim();
+            if (name) {
+                SessionManager.setStudentName(name);
+                window.location.href = 'simulator.html';
+            }
+        });
+        
+        // I18n apply text
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('title').textContent = t('welcome_title');
+            document.getElementById('subtitle').textContent = t('welcome_subtitle');
+            document.getElementById('name-label').textContent = t('name_label');
+            document.getElementById('student-name').placeholder = t('name_placeholder');
+            document.getElementById('start-btn').textContent = t('start_button');
+        });
+    </script>
+</body>
+</html>
